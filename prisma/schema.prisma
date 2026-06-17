@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Project {
+  id                 String       @id @default(cuid())
+  name               String
+  productName        String
+  productDescription String
+  targetPlatform     String?
+  targetAudience     String?
+  language           String       @default("中文")
+  tone               String       @default("专业、可信、适合转化")
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  nodes              CanvasNode[]
+  edges              CanvasEdge[]
+  runs               NodeRun[]
+  assets             Asset[]
+}
+
+model CanvasNode {
+  id            String     @id @default(cuid())
+  projectId     String
+  project       Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  type          String
+  title         String
+  description   String?
+  status        String     @default("idle")
+  locked        Boolean    @default(false)
+  positionX     Float
+  positionY     Float
+  inputSnapshot String?
+  prompt        String?
+  output        String?
+  error         String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  runs          NodeRun[]
+  assets        Asset[]
+
+  @@index([projectId])
+  @@index([type])
+}
+
+model CanvasEdge {
+  id           String   @id @default(cuid())
+  projectId    String
+  project      Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sourceNodeId String
+  targetNodeId String
+  label        String?
+  createdAt    DateTime @default(now())
+
+  @@index([projectId])
+  @@index([sourceNodeId])
+  @@index([targetNodeId])
+}
+
+model NodeRun {
+  id            String     @id @default(cuid())
+  projectId     String
+  project       Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  nodeId        String
+  node          CanvasNode @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+  provider      String
+  model         String
+  prompt        String?
+  inputSnapshot String?
+  output        String?
+  status        String
+  error         String?
+  startedAt     DateTime   @default(now())
+  finishedAt    DateTime?
+
+  @@index([projectId])
+  @@index([nodeId])
+}
+
+model Asset {
+  id        String     @id @default(cuid())
+  projectId String
+  project   Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  nodeId    String?
+  node      CanvasNode? @relation(fields: [nodeId], references: [id], onDelete: SetNull)
+  kind      String
+  title     String
+  content   String
+  url       String?
+  metadata  String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([projectId])
+  @@index([nodeId])
+}
+
+model PromptTemplate {
+  id                 String   @id @default(cuid())
+  key                String   @unique
+  nodeType           String
+  name               String
+  systemPrompt       String
+  userPromptTemplate String
+  outputSchema       String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
