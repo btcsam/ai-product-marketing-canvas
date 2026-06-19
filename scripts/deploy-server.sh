@@ -99,7 +99,6 @@ pnpm build
 
 echo "== 7. Start app with PM2 =="
 pm2 delete ai-product-marketing-canvas >/dev/null 2>&1 || true
-pm2 kill >/dev/null 2>&1 || true
 pm2 start npm --name ai-product-marketing-canvas -- start -- -p 3000
 pm2 save
 
